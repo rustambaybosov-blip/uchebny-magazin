@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Магазин «Лавка у дома» — учебный сайт</title>
+<style>
+  :root { --green:#2f8f4e; --green-dark:#236e3b; --bg:#f6f7f4; --card:#fff; --text:#1f2a24; --muted:#6a756e; --line:#e3e7e1; --warn:#fff6d6; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+  .wrap { max-width:1060px; margin:0 auto; padding:0 16px; }
+  .demo-bar { background:var(--warn); color:#6b5600; font-size:14px; text-align:center; padding:6px 12px; }
+
+  header { position:sticky; top:0; z-index:20; background:#fff; border-bottom:1px solid var(--line); }
+  .bar { display:flex; align-items:center; gap:16px; padding:12px 0; }
+  .logo { font-weight:800; font-size:20px; color:var(--green-dark); text-decoration:none; margin-right:auto; }
+  nav { display:flex; gap:16px; }
+  nav a { color:var(--text); text-decoration:none; font-weight:600; }
+  nav a:hover { color:var(--green); }
+  .cart-btn { display:flex; align-items:center; gap:8px; background:var(--green); color:#fff; border:0; border-radius:12px; padding:10px 16px; font-size:16px; font-weight:700; cursor:pointer; }
+  .cart-btn:hover { background:var(--green-dark); }
+  .badge { background:#fff; color:var(--green-dark); border-radius:999px; min-width:24px; padding:0 7px; text-align:center; font-size:14px; }
+
+  .hero { padding:56px 0 48px; background:linear-gradient(135deg,#e6f4ea,#f6f7f4); }
+  .hero h1 { margin:0 0 10px; font-size:clamp(28px,5vw,44px); line-height:1.15; }
+  .hero p { margin:0 0 22px; font-size:18px; color:var(--muted); max-width:560px; }
+  .btn { display:inline-block; background:var(--green); color:#fff; border:0; border-radius:12px; padding:13px 24px; font-size:17px; font-weight:700; text-decoration:none; cursor:pointer; }
+  .btn:hover { background:var(--green-dark); }
+  .btn.light { background:#fff; color:var(--green-dark); border:1px solid var(--line); }
+  .btn.light:hover { background:#f0f4ef; }
+  .btn:disabled { background:#b9c4bc; cursor:not-allowed; }
+  .btn.wa { background:#1f9d55; }
+  .btn.wa:hover { background:#17803f; }
+
+  section { padding:40px 0; }
+  h2 { margin:0 0 18px; font-size:28px; }
+  .search { width:100%; max-width:420px; padding:12px 14px; font-size:16px; border:1px solid var(--line); border-radius:12px; margin-bottom:22px; background:#fff; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; overflow:hidden; display:flex; flex-direction:column; }
+  .pic { height:130px; display:flex; align-items:center; justify-content:center; font-size:64px; }
+  .card .info { padding:14px; display:flex; flex-direction:column; gap:6px; flex:1; }
+  .card .name { font-weight:700; }
+  .card .unit { color:var(--muted); font-size:14px; }
+  .card .price { font-size:20px; font-weight:800; margin-top:auto; }
+  .card .btn { width:100%; padding:10px; font-size:16px; margin-top:6px; }
+  .empty { color:var(--muted); padding:20px 0; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:22px; }
+  .chip { border:1px solid var(--line); background:#fff; color:var(--text); border-radius:999px; padding:8px 14px; font-size:15px; font-weight:600; cursor:pointer; }
+  .chip:hover { background:#f0f4ef; }
+  .chip.on { background:var(--green); border-color:var(--green); color:#fff; }
+  .sec-title { margin:26px 0 12px; font-size:21px; }
+  .sec-title:first-child { margin-top:0; }
+
+  .contacts { background:#fff; border-top:1px solid var(--line); }
+  .contacts dl { display:grid; grid-template-columns:150px 1fr; gap:10px 16px; margin:0; }
+  .contacts dt { color:var(--muted); }
+  .contacts dd { margin:0; font-weight:600; }
+  footer { text-align:center; color:var(--muted); font-size:14px; padding:20px 0 30px; }
+
+  /* Корзина */
+  .shade { position:fixed; inset:0; background:rgba(0,0,0,.4); opacity:0; pointer-events:none; transition:opacity .2s; z-index:30; }
+  .shade.open { opacity:1; pointer-events:auto; }
+  .drawer { position:fixed; top:0; right:0; bottom:0; width:min(440px,100%); background:#fff; z-index:40; transform:translateX(100%); transition:transform .25s; display:flex; flex-direction:column; }
+  .drawer.open { transform:none; }
+  .drawer-head { display:flex; align-items:center; justify-content:space-between; padding:16px 18px; border-bottom:1px solid var(--line); }
+  .drawer-head h3 { margin:0; font-size:20px; }
+  .x { background:none; border:0; font-size:28px; line-height:1; cursor:pointer; color:var(--muted); }
+  .drawer-body { flex:1; overflow:auto; padding:14px 18px; }
+  .drawer-foot { border-top:1px solid var(--line); padding:14px 18px; display:flex; flex-direction:column; gap:10px; }
+  .row { display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); }
+  .row .emoji { font-size:32px; width:44px; text-align:center; }
+  .row .t { flex:1; min-width:0; }
+  .row .t b { display:block; }
+  .row .t span { color:var(--muted); font-size:14px; }
+  .qty { display:flex; align-items:center; gap:6px; }
+  .qty button { width:32px; height:32px; border-radius:8px; border:1px solid var(--line); background:#fff; font-size:18px; cursor:pointer; }
+  .qty button:hover { background:#f0f4ef; }
+  .qty output { min-width:24px; text-align:center; font-weight:700; }
+  .del { border:0; background:none; color:#b3402f; cursor:pointer; font-size:14px; text-decoration:underline; }
+  .sum { width:70px; text-align:right; font-weight:700; }
+  .total { display:flex; justify-content:space-between; font-size:20px; font-weight:800; }
+  label.opt { display:flex; gap:10px; align-items:center; padding:12px; border:1px solid var(--line); border-radius:12px; margin-bottom:10px; cursor:pointer; }
+  label.opt:has(input:checked) { border-color:var(--green); background:#eef8f1; }
+  .field { display:block; margin:10px 0; font-weight:600; }
+  .field input { display:block; width:100%; margin-top:4px; padding:11px 12px; font-size:16px; border:1px solid var(--line); border-radius:10px; }
+  .hint { font-size:14px; color:var(--muted); }
+  .err { color:#b3402f; font-size:14px; min-height:20px; }
+  .done-mark { font-size:54px; text-align:center; }
+  .toast { position:fixed; left:50%; top:76px; transform:translateX(-50%) translateY(-30px); background:#1f2a24; color:#fff; padding:10px 18px; border-radius:12px; opacity:0; pointer-events:none; transition:.25s; z-index:20; white-space:nowrap; max-width:92vw; overflow:hidden; text-overflow:ellipsis; }
+  .toast.show { transform:translateX(-50%); opacity:1; }
+
+  @media (max-width:560px) {
+    nav { display:none; }
+    .contacts dl { grid-template-columns:1fr; gap:2px; }
+    .contacts dt { margin-top:10px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="demo-bar">Учебный сайт: оплаты нет. Заказ уходит магазину в WhatsApp, только когда вы сами нажмёте там «Отправить»</div>
+
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="#top" id="logo"></a>
+    <nav>
+      <a href="#catalog">Товары</a>
+      <a href="#contacts">Контакты</a>
+    </nav>
+    <button class="cart-btn" id="cartBtn" type="button">🛒 Корзина <span class="badge" id="cartCount">0</span></button>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div class="wrap">
+      <h1 id="heroTitle"></h1>
+      <p>Свежий хлеб, молоко и всё нужное для дома. Это учебный магазин: здесь можно спокойно нажимать любые кнопки.</p>
+      <a class="btn" id="seeGoods" href="#catalog">Смотреть товары</a>
+    </div>
+  </div>
+
+  <section id="catalog">
+    <div class="wrap">
+      <h2>Товары</h2>
+      <input class="search" id="search" type="search" placeholder="Найти товар по названию…" autocomplete="off" aria-label="Поиск товара">
+      <div class="chips" id="chips"></div>
+      <div id="grid"></div>
+      <p class="empty" id="noResults" hidden>Ничего не найдено. Попробуйте другое слово.</p>
+    </div>
+  </section>
+
+  <section class="contacts" id="contacts">
+    <div class="wrap">
+      <h2>Контакты</h2>
+      <dl>
+        <dt>Адрес</dt><dd>ул. Бухарская / ул. Сарчелекская, магазин «Шекер»</dd>
+        <dt>Телефон</dt><dd>+996 508 88 28 88</dd>
+        <dt>График</dt><dd>ежедневно с 08:00 до 23:00, без выходных</dd>
+        <dt>Самовывоз</dt><dd>каждый день в часы работы</dd>
+      </dl>
+    </div>
+  </section>
+</main>
+
+<footer>© <span id="year"></span> <span id="footName"></span> — учебный проект</footer>
+
+<div class="shade" id="shade"></div>
+<aside class="drawer" id="drawer" aria-label="Корзина">
+  <div class="drawer-head"><h3 id="drawerTitle">Корзина</h3><button class="x" id="closeBtn" type="button" aria-label="Закрыть">×</button></div>
+  <div class="drawer-body" id="drawerBody"></div>
+  <div class="drawer-foot" id="drawerFoot"></div>
+</aside>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   ШАГ 2 УРОКА: ЗДЕСЬ МЕНЯЮТСЯ НАЗВАНИЕ, ЦЕНЫ И ТОВАРЫ
+   ============================================================ */
+
+// Название магазина (временное — поменяйте на своё)
+const SHOP_NAME = 'Лавка у дома';
+
+// Стоимость доставки в сомах (0 = бесплатно)
+const DELIVERY_FEE = 0;
+
+// Номер WhatsApp магазина, куда уходят заказы: только цифры, с кодом страны, без «+» и пробелов
+// (+996 508 88 28 88  →  996508882888)
+const SHOP_WHATSAPP = '996508882888';
+
+// ТОВАРЫ. Одна строка = один товар, в таком порядке, через вертикальную черту |:
+//    Раздел | Название | Единица | Цена в сомах
+// Чтобы ДОБАВИТЬ товар — допишите строку. Чтобы ИЗМЕНИТЬ цену — поменяйте число в конце строки.
+// Таблицу из Google AI Studio можно вставить сюда целиком (работают и табы, и «|»).
+const PRODUCTS_TEXT = `
+Хлеб и выпечка | Белый хлеб | за штуку | 25
+Хлеб и выпечка | Тандырная лепёшка | за штуку | 40
+Хлеб и выпечка | Ржаной хлеб | за штуку | 35
+Хлеб и выпечка | Булочка с маком | за штуку | 30
+Хлеб и выпечка | Батон нарезной | за штуку | 45
+Молочные продукты и яйца | Молоко 2,5% (1 л) | за бутылку | 90
+Молочные продукты и яйца | Кефир 2,5% (1 л) | за бутылку | 95
+Молочные продукты и яйца | Творог 5% (200 г) | за упаковку | 110
+Молочные продукты и яйца | Сливочное масло (180 г) | за упаковку | 160
+Молочные продукты и яйца | Куриные яйца (10 шт.) | за упаковку | 130
+Овощи и зелень | Картофель | за килограмм | 45
+Овощи и зелень | Репчатый лук | за килограмм | 40
+Овощи и зелень | Морковь | за килограмм | 50
+Овощи и зелень | Помидоры | за килограмм | 140
+Овощи и зелень | Свежий укроп (пучок) | за штуку | 25
+Фрукты | Яблоки | за килограмм | 120
+Фрукты | Бананы | за килограмм | 170
+Фрукты | Апельсины | за килограмм | 160
+Фрукты | Груши | за килограмм | 180
+Фрукты | Виноград | за килограмм | 200
+Мясо и колбасы | Говядина (мякоть) | за килограмм | 620
+Мясо и колбасы | Куриное филе | за килограмм | 380
+Мясо и колбасы | Баранина | за килограмм | 580
+Мясо и колбасы | Варёная колбаса (400 г) | за упаковку | 240
+Мясо и колбасы | Куриные сосиски (500 г) | за упаковку | 210
+Крупы и макароны и консервы | Рис (900 г) | за упаковку | 135
+Крупы и макароны и консервы | Гречневая крупа (800 г) | за упаковку | 120
+Крупы и макароны и консервы | Спагетти (450 г) | за упаковку | 75
+Крупы и макароны и консервы | Зелёный горошек (400 г) | за штуку | 95
+Крупы и макароны и консервы | Консервированная кукуруза (340 г) | за штуку | 105
+Напитки | Вода негазированная (1,5 л) | за бутылку | 35
+Напитки | Минеральная вода (1 л) | за бутылку | 45
+Напитки | Апельсиновый сок (1 л) | за упаковку | 130
+Напитки | Напиток «Максым» (1 л) | за бутылку | 95
+Напитки | Чёрный чай (100 г) | за упаковку | 150
+Сладости и снеки | Молочный шоколад (90 г) | за штуку | 110
+Сладости и снеки | Печенье овсяное (300 г) | за упаковку | 85
+Сладости и снеки | Вафли сливочные (200 г) | за упаковку | 70
+Сладости и снеки | Картофельные чипсы (140 г) | за упаковку | 125
+Сладости и снеки | Жареный солёный арахис (100 г) | за упаковку | 65
+`;
+
+// Картинки-заглушки: значок и цвет фона для каждого раздела.
+// Новый раздел без записи здесь получит значок 🛒 и серый фон — это нормально.
+const SECTION_LOOK = {
+  'Хлеб и выпечка':              { emoji: '🍞', color: '#fdf0d5' },
+  'Молочные продукты и яйца':    { emoji: '🥛', color: '#e8f1fb' },
+  'Овощи и зелень':              { emoji: '🥬', color: '#e4f2e7' },
+  'Фрукты':                      { emoji: '🍎', color: '#fde6e3' },
+  'Мясо и колбасы':              { emoji: '🥩', color: '#fbe3e0' },
+  'Крупы и макароны и консервы': { emoji: '🥫', color: '#f3eee2' },
+  'Напитки':                     { emoji: '🥤', color: '#e3f0fa' },
+  'Сладости и снеки':            { emoji: '🍫', color: '#f4e8f5' },
+};
+
+// Свои значки для отдельных товаров: если слово есть в названии — берётся этот значок.
+// Порядок важен: сверху вниз, срабатывает первое совпадение.
+const ITEM_EMOJI = [
+  ['сок', '🧃'], ['лепёшк', '🫓'], ['булочк', '🥐'], ['батон', '🥖'], ['хлеб', '🍞'],
+  ['молоко', '🥛'], ['кефир', '🥛'], ['творог', '🥣'], ['масло', '🧈'], ['яйц', '🥚'],
+  ['картофельн', '🍟'], ['картофель', '🥔'], ['лук', '🧅'], ['морков', '🥕'], ['помидор', '🍅'], ['укроп', '🌿'],
+  ['яблок', '🍎'], ['банан', '🍌'], ['апельсин', '🍊'], ['груш', '🍐'], ['виноград', '🍇'],
+  ['говядин', '🥩'], ['баранин', '🥩'], ['филе', '🍗'], ['колбас', '🌭'], ['сосиск', '🌭'],
+  ['рис', '🍚'], ['греч', '🌾'], ['спагетти', '🍝'], ['кукуруз', '🌽'],
+  ['вода', '💧'], ['минеральн', '💧'], ['максым', '🥤'], ['чай', '🍵'],
+  ['шоколад', '🍫'], ['печенье', '🍪'], ['вафли', '🧇'], ['арахис', '🥜'],
+];
+
+// Превращает текст выше в список товаров. Ломаться здесь нечему, но если строка
+// написана неправильно — она пропускается, а причина видна в консоли Chrome (F12).
+function parseProducts(text) {
+  const list = [];
+  text.split('\n').forEach((raw, n) => {
+    const line = raw.trim();
+    if (!line) return;
+    const [section, name, unit, priceText] = line.split(/\t|\s*\|\s*/).map(s => s.trim());
+    const price = Number(String(priceText || '').replace(/\s/g, '').replace(',', '.'));
+    if (!section || !name || !unit || !priceText || isNaN(price) || price < 0) {
+      console.warn('Строка пропущена (нужно: Раздел | Название | Единица | Цена): ' + line); return;
+    }
+    const look = SECTION_LOOK[section] || { emoji: '🛒', color: '#eef0ee' };
+    const low = name.toLowerCase();
+    const hit = ITEM_EMOJI.find(([word]) => new RegExp('(^|[\\s«(])' + word).test(low));
+    // id = название: так корзина «помнит» товар, даже если порядок строк поменяется
+    list.push({ id: name, section, name, unit, price, emoji: hit ? hit[1] : look.emoji, color: look.color });
+  });
+  return list;
+}
+const PRODUCTS = parseProducts(PRODUCTS_TEXT);
+const SECTIONS = [...new Set(PRODUCTS.map(p => p.section))];
+
+/* ============================================================
+   ДАЛЬШЕ — РАБОТА САЙТА. Для урока трогать не нужно.
+   ============================================================ */
+
+const STORE_KEY = 'uchebny-magazin-cart';
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString('ru-RU') + ' сом';
+
+// Корзина: { 'bread': 2, 'milk': 1 } — товар и его количество
+let cart = {};
+try { cart = JSON.parse(localStorage.getItem(STORE_KEY) || '{}') || {}; } catch (e) { cart = {}; }
+// Выбрасываем из корзины товары, которых больше нет в списке
+Object.keys(cart).forEach(id => { if (!PRODUCTS.some(p => p.id === id) || !(cart[id] > 0)) delete cart[id]; });
+
+let view = 'cart';          // cart | checkout | done
+
+function saveCart() { try { localStorage.setItem(STORE_KEY, JSON.stringify(cart)); } catch (e) {} }
+function find(id) { return PRODUCTS.find(p => p.id === id); }
+function count() { return Object.values(cart).reduce((a, b) => a + b, 0); }
+function goodsTotal() { return Object.entries(cart).reduce((s, [id, q]) => s + find(id).price * q, 0); }
+
+function toast(text) {
+  const t = $('toast'); t.textContent = text; t.classList.add('show');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 1600);
+}
+
+/* ---------- Каталог ---------- */
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c])); }
+
+let activeSection = '';   // '' = показывать все разделы
+
+function renderChips() {
+  $('chips').innerHTML = ['', ...SECTIONS].map(s =>
+    `<button class="chip${s === activeSection ? ' on' : ''}" type="button" data-section="${esc(s)}">${s ? esc(s) : 'Все товары'}</button>`).join('');
+}
+
+function cardHtml(p) {
+  return `
+    <article class="card" data-id="${esc(p.id)}">
+      <div class="pic" style="background:${esc(p.color)}">${p.emoji}</div>
+      <div class="info">
+        <div class="name">${esc(p.name)}</div>
+        <div class="unit">${esc(p.unit)}</div>
+        <div class="price">${fmt(p.price)}</div>
+        <button class="btn add" type="button" data-add="${esc(p.id)}">В корзину</button>
+      </div>
+    </article>`;
+}
+
+function renderCatalog() {
+  const q = $('search').value.trim().toLowerCase();
+  const list = PRODUCTS.filter(p => (!activeSection || p.section === activeSection) && p.name.toLowerCase().includes(q));
+  // Товары показываем группами по разделам
+  $('grid').innerHTML = SECTIONS.map(s => {
+    const items = list.filter(p => p.section === s);
+    return items.length ? `<h3 class="sec-title">${esc(s)}</h3><div class="grid">${items.map(cardHtml).join('')}</div>` : '';
+  }).join('');
+  renderChips();
+  $('noResults').hidden = list.length > 0;
+}
+
+/* ---------- Корзина ---------- */
+function renderBadge() { $('cartCount').textContent = count(); }
+
+function renderDrawer() {
+  const body = $('drawerBody'), foot = $('drawerFoot'), title = $('drawerTitle');
+
+  if (view === 'cart') {
+    title.textContent = 'Корзина';
+    const ids = Object.keys(cart);
+    if (!ids.length) {
+      body.innerHTML = '<p class="empty">Корзина пуста. Добавьте что-нибудь из каталога.</p>';
+      foot.innerHTML = '<button class="btn light" type="button" data-act="close">Вернуться к товарам</button>';
+      return;
+    }
+    body.innerHTML = ids.map(id => {
+      const p = find(id), q = cart[id];
+      return `<div class="row" data-row="${esc(id)}">
+        <div class="emoji">${p.emoji}</div>
+        <div class="t"><b>${esc(p.name)}</b><span>${fmt(p.price)} · ${esc(p.unit)}</span><br>
+          <button class="del" type="button" data-del="${esc(id)}">Удалить</button></div>
+        <div class="qty">
+          <button type="button" data-minus="${esc(id)}" aria-label="Меньше">−</button>
+          <output>${q}</output>
+          <button type="button" data-plus="${esc(id)}" aria-label="Больше">+</button>
+        </div>
+        <div class="sum">${fmt(p.price * q)}</div>
+      </div>`;
+    }).join('');
+    foot.innerHTML = `<div class="total"><span>Итого:</span><span id="cartTotal">${fmt(goodsTotal())}</span></div>
+      <button class="btn" type="button" data-act="checkout" id="toCheckout">Оформить заказ</button>`;
+    return;
+  }
+
+  if (view === 'checkout') {
+    title.textContent = 'Оформление заказа';
+    body.innerHTML = `
+      <p class="hint">Заказ уйдёт в WhatsApp магазина готовым сообщением. Оплаты на сайте нет.</p>
+      <label class="opt"><input type="radio" name="how" value="pickup" checked> <span><b>Самовывоз</b><br><span class="hint">Заберёте в магазине, бесплатно</span></span></label>
+      <label class="opt"><input type="radio" name="how" value="delivery"> <span><b>Доставка</b><br><span class="hint">${DELIVERY_FEE ? 'Стоимость: ' + fmt(DELIVERY_FEE) : 'Бесплатно'}</span></span></label>
+      <div id="addrBox" hidden>
+        <label class="field">Адрес доставки
+          <input id="addr" type="text" placeholder="Например: ул. Бухарская, 5, кв. 7" autocomplete="off">
+        </label>
+      </div>
+      <label class="field">Ваше имя
+        <input id="custName" type="text" placeholder="Например: Айбек" autocomplete="off">
+      </label>
+      <div class="err" id="err"></div>
+      <div class="hint" id="waNote"></div>`;
+    foot.innerHTML = `<div class="total"><span>Итого:</span><span id="payTotal">${fmt(goodsTotal())}</span></div>
+      <button class="btn wa" type="button" data-act="wa" id="sendWa">Отправить заказ в WhatsApp</button>
+      <div class="hint" id="waHint">В WhatsApp нажмите «Отправить», чтобы магазин получил заказ</div>
+      <button class="btn light" type="button" data-act="back">← Назад в корзину</button>`;
+  }
+}
+
+function openDrawer(v) { view = v || 'cart'; renderDrawer(); $('drawer').classList.add('open'); $('shade').classList.add('open'); }
+function closeDrawer() { $('drawer').classList.remove('open'); $('shade').classList.remove('open'); }
+
+function change(id, delta) {
+  const q = (cart[id] || 0) + delta;
+  if (q <= 0) delete cart[id]; else cart[id] = q;
+  saveCart(); renderBadge(); renderDrawer();
+}
+
+/* ---------- Заказ в WhatsApp ---------- */
+// Собирает текст сообщения из корзины. Ничего не отправляет.
+function buildOrderText(how, addr, name) {
+  const lines = ['Здравствуйте! Хочу сделать заказ на сайте «' + SHOP_NAME + '».', '', 'Товары:'];
+  Object.entries(cart).forEach(([id, qty], i) => {
+    const p = find(id);
+    lines.push((i + 1) + '. ' + p.name + ' — ' + qty + ' × ' + fmt(p.price) + ' = ' + fmt(p.price * qty));
+  });
+  const fee = how === 'delivery' ? DELIVERY_FEE : 0;
+  if (fee) lines.push('Доставка: ' + fmt(fee));
+  lines.push('', 'Итого: ' + fmt(goodsTotal() + fee), '');
+  lines.push('Имя: ' + (name || 'не указано'));
+  lines.push(how === 'delivery' ? 'Получение: Доставка' : 'Получение: Самовывоз');
+  if (how === 'delivery') lines.push('Адрес: ' + addr);
+  return lines.join('\n');
+}
+
+// Адрес чата: wa.me/номер?text=готовое сообщение
+function whatsappUrl(text) { return 'https://wa.me/' + SHOP_WHATSAPP + '?text=' + encodeURIComponent(text); }
+
+function sendToWhatsApp() {
+  const how = document.querySelector('input[name="how"]:checked').value;
+  const addr = $('addr').value.trim(), name = $('custName').value.trim();
+  $('err').textContent = '';
+  if (!count()) { $('err').textContent = 'Корзина пуста.'; return; }
+  if (how === 'delivery' && !addr) { $('err').textContent = 'Для доставки впишите адрес.'; $('addr').focus(); return; }
+  const url = whatsappUrl(buildOrderText(how, addr, name));
+  window.open(url, '_blank', 'noopener');
+  // Корзину НЕ очищаем: если в WhatsApp не нажали «Отправить», заказ можно отправить снова.
+  const note = $('waNote');
+  note.textContent = 'Чат WhatsApp открыт. Корзина сохранена. Если чат не открылся, ';
+  const a = document.createElement('a');
+  a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.id = 'waLink'; a.textContent = 'нажмите здесь';
+  note.append(a, '.');
+}
+
+/* ---------- События ---------- */
+document.addEventListener('click', e => {
+  const t = e.target.closest('button, a');
+  if (!t) return;
+  if (t.dataset.section !== undefined) { activeSection = t.dataset.section; renderCatalog(); return; }
+  if (t.dataset.add) { change(t.dataset.add, 1); toast('Добавлено: ' + find(t.dataset.add).name); return; }
+  if (t.dataset.plus) return change(t.dataset.plus, 1);
+  if (t.dataset.minus) return change(t.dataset.minus, -1);
+  if (t.dataset.del) return change(t.dataset.del, -cart[t.dataset.del]);
+  const act = t.dataset.act;
+  if (act === 'close') { view = 'cart'; closeDrawer(); }
+  if (act === 'checkout') { view = 'checkout'; renderDrawer(); }
+  if (act === 'back') { view = 'cart'; renderDrawer(); }
+  if (act === 'wa') sendToWhatsApp();
+});
+
+document.addEventListener('change', e => {
+  if (e.target.name === 'how') {
+    $('addrBox').hidden = e.target.value !== 'delivery';
+    const fee = e.target.value === 'delivery' ? DELIVERY_FEE : 0;
+    $('payTotal').textContent = fmt(goodsTotal() + fee);
+    $('err').textContent = '';
+  }
+});
+
+$('cartBtn').addEventListener('click', () => openDrawer('cart'));
+$('closeBtn').addEventListener('click', closeDrawer);
+$('shade').addEventListener('click', closeDrawer);
+// При поиске ищем по всем разделам сразу
+$('search').addEventListener('input', () => { activeSection = ''; renderCatalog(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+
+/* ---------- Старт ---------- */
+document.title = SHOP_NAME + ' — учебный сайт';
+$('logo').textContent = '🛒 ' + SHOP_NAME;
+$('heroTitle').textContent = 'Добро пожаловать в «' + SHOP_NAME + '»';
+$('footName').textContent = SHOP_NAME;
+$('year').textContent = new Date().getFullYear();
+renderCatalog(); renderBadge();
+</script>
+</body>
+</html>
