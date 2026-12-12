@@ -43,8 +43,48 @@
 
   <title>Лавка у дома — продукты и товары для дома</title>
   <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#ffffff">
+  <style>
+    html, body { margin: 0; background: #fff; }
+    /* Экран «Загружаем…»: виден, пока Flutter скачивается; исчезает при первом кадре приложения */
+    #splash { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 14px; background: #fff; color: #101814; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; z-index: 1; text-align: center; padding: 24px; }
+    #splash h1 { margin: 0; font-size: 30px; letter-spacing: -.5px; }
+    #splash p { margin: 0; color: #66726b; font-size: 15px; max-width: 320px; line-height: 1.4; }
+    #splash .spin { width: 44px; height: 44px; border-radius: 50%; border: 5px solid #e9faf0; border-top-color: #7fe6a5; animation: lavka-spin .9s linear infinite; }
+    #splash .bar { width: 220px; height: 6px; border-radius: 3px; background: #e9faf0; overflow: hidden; }
+    #splash .bar i { display: block; height: 100%; width: 0; background: #7fe6a5; transition: width .3s; }
+    @keyframes lavka-spin { to { transform: rotate(360deg); } }
+  </style>
 </head>
 <body>
+  <div id="splash" role="status" aria-live="polite">
+    <h1>Лавка у дома</h1>
+    <div class="spin"></div>
+    <div class="bar"><i id="splash-bar"></i></div>
+    <p id="splash-text">Загружаем магазин… Первый раз это может занять минуту, потом будет быстро.</p>
+  </div>
+  <script>
+    // Полоска загрузки: считаем скачанные тяжёлые файлы Flutter (примерно)
+    (function () {
+      var bar = document.getElementById('splash-bar'), start = Date.now();
+      var t = setInterval(function () {
+        // плавно ползёт к 90 %, пока приложение не появится
+        var p = Math.min(90, (Date.now() - start) / 600);
+        bar.style.width = p + '%';
+      }, 300);
+      window.addEventListener('flutter-first-frame', function () {
+        clearInterval(t);
+        var s = document.getElementById('splash');
+        if (s) s.remove();
+      });
+      // если за 3 минуты ничего не открылось — подсказать, что делать
+      setTimeout(function () {
+        var s = document.getElementById('splash-text');
+        if (s) s.textContent = 'Долго грузится. Проверьте интернет и обновите страницу.';
+      }, 180000);
+    })();
+  </script>
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader
