@@ -1,131 +1,58 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html>
 <head>
-<meta charset="utf-8">
-<!-- viewport-fit=cover: экран iPhone 11 целиком, отступы под «чёлку» и полоску внизу задаём сами -->
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
-<meta name="color-scheme" content="light">
-<title>Лавка у дома — заказ хлеба</title>
-<style>
-  :root {
-    --mint: #7fe6a5;          /* цвет кнопки из макета Figma */
-    --mint-dark: #5fd68b;
-    --ink: #101814;
-    --muted: #66726b;
-    --line: #e6ebe7;
-  }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html { -webkit-text-size-adjust: 100%; }
-  body {
-    margin: 0; color: var(--ink); background: #f3f5f3;
-    font: 17px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Arial, sans-serif;
-  }
-  /* «Телефон»: на самом iPhone занимает весь экран, на компьютере — узкая колонка по центру */
-  .app {
-    max-width: 430px; margin: 0 auto; background: #fff;
-    min-height: 100vh; min-height: 100dvh;
-    padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right))
-             max(24px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
-    display: flex; flex-direction: column;
-  }
-  .screen[hidden] { display: none; }
-  .screen { display: flex; flex-direction: column; flex: 1; }
+  <!--
+    If you are serving your web app in a path other than the root, change the
+    href value below to reflect the base path you are serving from.
 
-  h1 { margin: 8px 0 4px; font-size: 32px; line-height: 1.15; letter-spacing: -.5px; }
-  .sub { margin: 0 0 24px; color: var(--muted); font-size: 16px; }
-  h1:focus { outline: none; }
+    The path provided below has to start and end with a slash "/" in order for
+    it to work correctly.
 
-  .card { border: 1px solid var(--line); border-radius: 22px; padding: 14px; }
-  .pic { height: 150px; border-radius: 16px; background: #fdf0d5; display: flex; align-items: center; justify-content: center; font-size: 84px; }
-  .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 16px 2px 14px; }
-  .name { font-size: 22px; font-weight: 700; }
-  .price { font-size: 22px; font-weight: 700; }
+    For more details:
+    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
 
-  .btn {
-    display: flex; align-items: center; justify-content: center; width: 100%;
-    min-height: 54px; padding: 12px 18px; border: 0; border-radius: 16px;   /* 54px — удобно попасть пальцем */
-    font: inherit; font-size: 18px; font-weight: 700; text-decoration: none; cursor: pointer;
-  }
-  .btn.mint { background: var(--mint); color: #0a3a1d; }
-  .btn.mint:active { background: var(--mint-dark); }
-  .btn.plain { background: #fff; color: var(--ink); border: 1px solid var(--line); font-weight: 600; }
-  .btn.plain:active { background: #f3f5f3; }
+    This is a placeholder for base href that will be replaced by the value of
+    the `--base-href` argument provided to `flutter build`.
+  -->
+  <base href="/uchebny-magazin/">
 
-  .foot { margin-top: auto; padding-top: 28px; text-align: center; color: var(--muted); font-size: 15px; }
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="Учебный интернет-магазин продуктов «Лавка у дома»: 168 товаров, поиск, корзина и экран «Ваш заказ». Цены и наличие — учебный пример.">
 
-  /* Экран «Ваш заказ» */
-  .top { display: flex; align-items: center; min-height: 44px; margin-bottom: 4px; }
-  .back { background: none; border: 0; padding: 10px 12px 10px 0; font: inherit; font-size: 17px; color: #1c7a47; font-weight: 600; cursor: pointer; min-height: 44px; }
-  .line { display: flex; justify-content: space-between; gap: 12px; padding: 16px 2px; border-bottom: 1px solid var(--line); font-size: 19px; }
-  .total { display: flex; justify-content: space-between; gap: 12px; padding: 18px 2px 22px; font-size: 24px; font-weight: 800; }
-</style>
+  <!--
+    Uncomment the tag below to lay the app out underneath the parts of the
+    screen that the device obstructs, such as a display cutout, the rounded
+    corners of the screen, or a home indicator.
+
+    Without it, the browser keeps the app clear of them, and `SafeArea` and
+    `MediaQuery.paddingOf` report no padding. With it, the app covers the whole
+    screen, and it is up to the app to keep its own content out of the way,
+    which is what `SafeArea` is for.
+  -->
+  <!-- <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"> -->
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Лавка у дома">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>Лавка у дома — продукты и товары для дома</title>
+  <link rel="manifest" href="manifest.json">
 </head>
 <body>
-<div class="app">
+  <!--
+    You can customize the "flutter_bootstrap.js" script.
+    This is useful to provide a custom configuration to the Flutter loader
+    or to give the user feedback during the initialization process.
 
-  <!-- Экран 1: магазин -->
-  <main class="screen" id="screenShop">
-    <h1 id="shopTitle" tabindex="-1"></h1>
-    <p class="sub" id="shopSub"></p>
-
-    <div class="card">
-      <div class="pic" id="pic" aria-hidden="true"></div>
-      <div class="row"><span class="name" id="itemName"></span><span class="price" id="itemPrice"></span></div>
-      <button class="btn mint" type="button" id="orderBtn">Заказать</button>
-    </div>
-
-    <div class="foot">Ежедневно с 08:00 до 23:00</div>
-  </main>
-
-  <!-- Экран 2: ваш заказ -->
-  <section class="screen" id="screenOrder" hidden>
-    <div class="top"><button class="back" type="button" id="backTop">‹ Магазин</button></div>
-    <h1 id="orderTitle" tabindex="-1">Ваш заказ</h1>
-    <p class="sub">Проверьте ваш заказ</p>
-
-    <div class="line"><span id="lineName"></span><b id="linePrice"></b></div>
-    <div class="total"><span>Итого:</span> <span id="total"></span></div>
-
-    <button class="btn plain" type="button" id="backBottom">Вернуться в магазин</button>
-  </section>
-
-</div>
-
-<script>
-/* ===== Настройки (меняются здесь) ===== */
-const SHOP_NAME = 'Лавка у дома';
-const ITEM = { name: 'Хлеб', price: 25, qty: 1, emoji: '🍞' };
-
-/* ===== Работа страницы ===== */
-const $ = id => document.getElementById(id);
-const fmt = n => n.toLocaleString('ru-RU') + ' сом';
-const sum = ITEM.price * ITEM.qty;
-
-// Заполняем обе страницы из одних и тех же данных — цена меняется в одном месте
-document.title = SHOP_NAME + ' — заказ';
-$('shopTitle').textContent = SHOP_NAME;
-$('shopSub').textContent = 'Свежий хлеб каждый день';
-$('pic').textContent = ITEM.emoji;
-$('itemName').textContent = ITEM.name;
-$('itemPrice').textContent = fmt(ITEM.price);
-$('lineName').textContent = ITEM.name + ' × ' + ITEM.qty;
-$('linePrice').textContent = fmt(sum);
-$('total').textContent = fmt(sum);
-
-// Переключение экранов через адрес (#order): работает и кнопка «Назад» в Safari, и свайп назад
-function show() {
-  const order = location.hash === '#order';
-  $('screenShop').hidden = order;
-  $('screenOrder').hidden = !order;
-  window.scrollTo(0, 0);
-  $(order ? 'orderTitle' : 'shopTitle').focus({ preventScroll: true });
-}
-$('orderBtn').addEventListener('click', () => { location.hash = '#order'; });
-$('backTop').addEventListener('click', () => { location.hash = '#shop'; });
-$('backBottom').addEventListener('click', () => { location.hash = '#shop'; });
-window.addEventListener('hashchange', show);
-show();
-</script>
+    For more details:
+    * https://docs.flutter.dev/platform-integration/web/initialization
+  -->
+  <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
